@@ -145,11 +145,14 @@ class TestHuginnMemoryMocked:
         mock_huginn.client.delete.assert_called_once()
 
     def test_search(self, mock_huginn):
-        # Mock search results
-        from qdrant_client.models import ScoredPoint
-        mock_huginn.client.search.return_value = [
-            MagicMock(id=1, score=0.95, payload={"content": "Found memory", "category": "test", "importance": 7, "tags": [], "emotional_valence": 0.0}),
-        ]
+        # Mock search results — use query_points API
+        mock_hit = MagicMock()
+        mock_hit.id = 1
+        mock_hit.score = 0.95
+        mock_hit.payload = {"content": "Found memory", "category": "test", "importance": 7, "tags": [], "emotional_valence": 0.0}
+        mock_response = MagicMock()
+        mock_response.points = [mock_hit]
+        mock_huginn.client.query_points.return_value = mock_response
 
         with patch.object(mock_huginn.embedder, 'embed_single') as mock_embed:
             import numpy as np

@@ -211,9 +211,9 @@ class HuginnMemory:
         
         search_filter = Filter(must=filters) if filters else None
         
-        results = self.client.search(
+        results = self.client.query_points(
             collection_name=collection,
-            query_vector=query_vector.tolist(),
+            query=query_vector.tolist(),
             query_filter=search_filter,
             limit=limit,
             score_threshold=self.config.similarity_threshold,
@@ -229,7 +229,7 @@ class HuginnMemory:
                 "tags": hit.payload.get("tags", []),
                 "emotional_valence": hit.payload.get("emotional_valence", 0.0),
             }
-            for hit in results
+            for hit in results.points
         ]
 
     def hybrid_search(self, query: str, keywords: Optional[List[str]] = None,
